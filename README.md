@@ -1,6 +1,7 @@
 # NSL
 
-A small Python web proxy inspired by classic CGI/PHProxy-style browsing.
+NSL (Network Stress Lab) is a Python 3.11-based network testing and diagnostics platform featuring a PHP web dashboard, controlled TCP/UDP/HTTP testing, and real-time performance statistics.
+
 
 # Layers: <br>
 
