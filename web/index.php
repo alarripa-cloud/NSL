@@ -8,7 +8,7 @@
 <script src="nsl.js" defer></script>
 </head>
 <body><main>
-<header><h1>NSL</h1><p>Network Stress Lab · V1 prototype</p></header>
+<header><h1>NSL</h1><p>Network Stress Lab · v0.2 prototype</p></header>
 <form id="diagnostic">
 <fieldset><legend>Target configuration</legend>
 <label>Hostname <input value="localhost" disabled></label>
@@ -17,8 +17,10 @@
 </fieldset>
 <fieldset><legend>Test configuration</legend>
 <label>Protocol <select id="protocol"><option>http</option><option>https</option></select></label>
+<label><input type="checkbox" id="verifySsl" checked> Verify SSL certificate</label>
+<label><input type="checkbox" id="preview"> Response body preview</label>
 <label>Method <select id="method"><option>GET</option><option>POST</option></select></label>
-<label>HTTP subsite / path <input id="path" value="/" required></label>
+<label>Location / HTTP path <input id="path" value="/" required></label>
 <label>Port <input id="port" type="number" min="1" max="65535" value="80" required></label>
 <label>Threads <input type="number" value="1" disabled></label>
 <label>Requests per second <input type="number" value="1" disabled></label>
