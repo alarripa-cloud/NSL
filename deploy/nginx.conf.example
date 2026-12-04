@@ -1,0 +1,10 @@
+# Include inside the existing server block after reviewing access controls.
+# Local access only for the initial diagnostic prototype.
+location ^~ /nsl/api/ {
+    allow 127.0.0.1;
+    allow ::1;
+    deny all;
+    proxy_pass http://127.0.0.1:8767/;
+}
+# Serve the frontend using the existing PHP configuration.
+# Restrict /nsl/ to authenticated administrators before deployment.
