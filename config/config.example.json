@@ -1,0 +1,12 @@
+{
+    "api": {
+        "host": "127.0.0.1",
+        "port": 8767
+    },
+    "diagnostics": {
+        "loopback_only": true,
+        "max_concurrent": 1,
+        "min_interval_seconds": 1,
+        "max_timeout_seconds": 5
+    }
+}
