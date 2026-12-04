@@ -2,7 +2,8 @@
 
 A small Python web proxy inspired by classic CGI/PHProxy-style browsing.
 
-layers:
+#layers: <br>
+
 PHP / HTML / JavaScript
 Configuration, test controls, live statistics
 
