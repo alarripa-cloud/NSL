@@ -22,6 +22,8 @@ el("diagnostic").addEventListener("submit", async event => {
         method,
         payload: method === "POST" ? el("payload").value : "",
         content_type: el("contentType").value,
+        verify_ssl: el("verifySsl").checked,
+        preview: el("preview").checked,
         timeout: Number(el("timeout").value) / 1000
     };
     el("run").disabled = true;
@@ -33,13 +35,16 @@ el("diagnostic").addEventListener("submit", async event => {
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify(body)
         });
-        const result = await response.json();
-        if (!response.ok) throw new Error(JSON.stringify(result.detail));
+        const raw = await response.text();
+        let result;
+        try { result = JSON.parse(raw); }
+        catch { throw new Error(`API returned HTTP ${response.status} with a non-JSON response`); }
+        if (!response.ok) throw new Error(JSON.stringify(result.detail ?? result));
         for (const [label, value] of Object.entries(result)) {
             const dt = document.createElement("dt");
             const dd = document.createElement("dd");
             dt.textContent = label;
-            dd.textContent = value === null ? "—" : String(value);
+            dd.textContent = value === null ? "—" : label === "latency_ms" ? Number(value).toFixed(2) : String(value);
             el("results").append(dt, dd);
         }
         el("state").textContent = result.error ? "Diagnostic failed" : "Diagnostic completed";
