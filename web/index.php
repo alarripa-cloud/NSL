@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSL — Network Stress Lab</title>
+<link rel="stylesheet" href="nsl.css">
+<script src="nsl.js" defer></script>
+</head>
+<body><main>
+<header><h1>NSL</h1><p>Network Stress Lab · V1 prototype</p></header>
+<form id="diagnostic">
+<fieldset><legend>Target configuration</legend>
+<label>Hostname <input value="localhost" disabled></label>
+<button type="button" disabled>Resolve</button>
+<label>IP address <select id="ip"><option>127.0.0.1</option><option>::1</option></select></label>
+</fieldset>
+<fieldset><legend>Test configuration</legend>
+<label>Protocol <select id="protocol"><option>http</option><option>https</option></select></label>
+<label>Method <select id="method"><option>GET</option><option>POST</option></select></label>
+<label>HTTP subsite / path <input id="path" value="/" required></label>
+<label>Port <input id="port" type="number" min="1" max="65535" value="80" required></label>
+<label>Threads <input type="number" value="1" disabled></label>
+<label>Requests per second <input type="number" value="1" disabled></label>
+<label>Timeout (ms) <input id="timeout" type="number" min="100" max="5000" value="3000" required></label>
+<label>Duration (seconds) <input type="number" disabled placeholder="Not implemented"></label>
+<label>Content-Type <select id="contentType" disabled><option>text/html</option><option>application/json</option></select></label>
+<label>Payload <textarea id="payload" maxlength="4096" disabled></textarea></label>
+<label>Custom headers <textarea disabled></textarea></label>
+</fieldset>
+<button id="run" type="submit">Run diagnostic</button>
+<button type="button" disabled>Stop</button>
+</form>
+<p id="state" role="status">Idle — single-request loopback prototype</p>
+<fieldset><legend>Diagnostic statistics</legend><dl id="results"></dl></fieldset>
+</main></body></html>
