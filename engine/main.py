@@ -1,6 +1,9 @@
 """NSL local diagnostics controller."""
 import socket
 import re
+import json
+from pathlib import Path
+from ipaddress import ip_address
 from threading import Lock
 from time import monotonic
 
@@ -15,7 +18,18 @@ from .httpworker import HTTPWorker
 app = FastAPI(title="NSL")
 lock = Lock()
 last_request = float("-inf")
-AUTHORIZED_DESTINATIONS = frozenset({"127.0.0.1", "::1", "192.168.0.42", "83.254.30.4"})
+CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "config.json"
+
+def load_destinations():
+    if not CONFIG_PATH.exists():
+        return frozenset()
+    with CONFIG_PATH.open(encoding="utf-8") as config_file:
+        entries = json.load(config_file)["diagnostics"]["authorized_destinations"]
+    if not isinstance(entries, list):
+        raise ValueError("authorized_destinations must be a list of IP addresses")
+    return frozenset(str(ip_address(entry)) for entry in entries)
+
+AUTHORIZED_DESTINATIONS = load_destinations()
 
 
 class DiagnosticRequest(BaseModel):
@@ -61,9 +75,9 @@ def diagnostic(request: DiagnosticRequest):
     try:
         target = httpx.URL(request.url)
         parsed = urlsplit(request.url)
-        if (target.scheme not in ('http', 'https') or target.host not in AUTHORIZED_DESTINATIONS
+        if (target.scheme not in ('http', 'https') or str(ip_address(target.host)) not in AUTHORIZED_DESTINATIONS
                 or parsed.hostname != target.host or parsed.username is not None or parsed.password is not None):
-            raise ValueError('Destination is not an authorized local endpoint')
+            raise ValueError('Destination not permitted')
     except (ValueError, httpx.InvalidURL) as exc:
         raise HTTPException(400, str(exc)) from exc
     if not lock.acquire(blocking=False):
