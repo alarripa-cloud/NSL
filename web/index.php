@@ -1,3 +1,5 @@
+<?php require_once("auth.php");  /?>
+
 <!doctype html>
 <html lang="en">
 <head>
