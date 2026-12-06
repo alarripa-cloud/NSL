@@ -10,11 +10,11 @@
 <script src="nsl.js" defer></script>
 </head>
 <body><main>
-<header><h1>NSL</h1><p>Network Stress Lab · v0.2 prototype</p></header>
+<header><h1>NSL</h1><p>Network Stress Lab · v0.3 prototype</p></header>
 <form id="diagnostic">
 <fieldset><legend>Target configuration</legend>
-<label>Hostname <input value="localhost" disabled></label>
-<button type="button" disabled>Resolve</button>
+<label>Hostname <input id="hostname" value="localhost" maxlength="253"></label>
+<button id="resolve" type="button">Resolve</button>
 <label>IP address <select id="ip"><option>127.0.0.1</option><option>::1</option></select></label>
 </fieldset>
 <fieldset><legend>Test configuration</legend>
