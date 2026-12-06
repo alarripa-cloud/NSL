@@ -1,4 +1,6 @@
 """NSL local diagnostics controller."""
+import socket
+import re
 from threading import Lock
 from time import monotonic
 
@@ -26,6 +28,27 @@ class DiagnosticRequest(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+class ResolveRequest(BaseModel):
+    hostname: str = Field(min_length=1, max_length=253)
+
+
+@app.post("/resolve")
+def resolve(request: ResolveRequest):
+    hostname = request.hostname.strip()
+    if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9.])?", hostname):
+        raise HTTPException(400, "Invalid hostname")
+    if not lock.acquire(blocking=False):
+        raise HTTPException(429, "Another operation is running")
+    try:
+        try:
+            records = socket.getaddrinfo(hostname, None, type=socket.SOCK_STREAM)
+        except socket.gaierror as exc:
+            raise HTTPException(404, "Hostname resolution failed") from exc
+        return {"hostname": hostname, "addresses": sorted({r[4][0] for r in records})}
+    finally:
+        lock.release()
 
 
 @app.post("/diagnostic")
