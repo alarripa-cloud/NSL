@@ -1,5 +1,7 @@
 "use strict";
 const el = id => document.getElementById(id);
+let stopped = false;
+el("stop").addEventListener("click", () => { stopped = true; });
 el("resolve").addEventListener("click", async () => {
     el("resolve").disabled = true;
     try {
@@ -54,10 +56,17 @@ el("diagnostic").addEventListener("submit", async event => {
         preview: el("preview").checked,
         timeout: Number(el("timeout").value) / 1000
     };
+    const count = Number(el("count").value);
+    if (!Number.isInteger(count) || count < 1 || count > 100) return;
+    if (count > 1 && !["127.0.0.1", "::1", "192.168.0.42", "83.254.30.4"].includes(selected)) return;
+    stopped = false;
+    el("stop").disabled = false;
     el("run").disabled = true;
     el("state").textContent = "Running diagnostic...";
     el("results").replaceChildren();
     try {
+        for (let i = 0; i < count && !stopped; i++) {
+        el("state").textContent = `Request ${i + 1} / ${count}`;
         const response = await fetch("./api/diagnostic", {
             method: "POST",
             headers: {"Content-Type": "application/json"},
@@ -68,6 +77,7 @@ el("diagnostic").addEventListener("submit", async event => {
         try { result = JSON.parse(raw); }
         catch { throw new Error(`API returned HTTP ${response.status} with a non-JSON response`); }
         if (!response.ok) throw new Error(JSON.stringify(result.detail ?? result));
+        el("results").replaceChildren();
         for (const [label, value] of Object.entries(result)) {
             const dt = document.createElement("dt");
             const dd = document.createElement("dd");
@@ -75,10 +85,14 @@ el("diagnostic").addEventListener("submit", async event => {
             dd.textContent = value === null ? "—" : label === "latency_ms" ? Number(value).toFixed(2) : String(value);
             el("results").append(dt, dd);
         }
-        el("state").textContent = result.error ? "Diagnostic failed" : "Diagnostic completed";
+        if (result.error) throw new Error(result.error);
+        if (i + 1 < count && !stopped) await new Promise(resolve => setTimeout(resolve, 1100));
+        }
+        el("state").textContent = stopped ? "Stopped" : "Diagnostic completed";
     } catch (error) {
         el("state").textContent = error.message;
     } finally {
+        el("stop").disabled = true;
         el("run").disabled = false;
     }
 });
