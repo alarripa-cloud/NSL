@@ -10,7 +10,7 @@
 <script src="nsl.js" defer></script>
 </head>
 <body><main>
-<header><h1>NSL</h1><p>Network Stress Lab · v0.4 prototype</p></header>
+<header><h1>NSL</h1><p>Network Stress Lab · v0.5 prototype</p></header>
 <form id="diagnostic">
 <fieldset><legend>Target configuration</legend>
 <label>Hostname <input id="hostname" value="localhost" maxlength="253"></label>
@@ -25,6 +25,7 @@
 <label>Location / HTTP path <input id="path" value="/" required></label>
 <label>Port <input id="port" type="number" min="1" max="65535" value="80" required></label>
 <label>Threads <input type="number" value="1" disabled></label>
+<label>Request count <input id="count" type="number" min="1" max="100" value="1" required></label>
 <label>Requests per second <input type="number" value="1" disabled></label>
 <label>Timeout (ms) <input id="timeout" type="number" min="100" max="5000" value="3000" required></label>
 <label>Duration (seconds) <input type="number" disabled placeholder="Not implemented"></label>
@@ -33,7 +34,7 @@
 <label>Custom headers <textarea disabled></textarea></label>
 </fieldset>
 <button id="run" type="submit">Run diagnostic</button>
-<button type="button" disabled>Stop</button>
+<button id="stop" type="button" disabled>Stop</button>
 </form>
 <p id="state" role="status">Idle — single-request local diagnostic</p>
 <fieldset><legend>Diagnostic statistics</legend><dl id="results"></dl></fieldset>
