@@ -15,7 +15,7 @@ from .httpworker import HTTPWorker
 app = FastAPI(title="NSL")
 lock = Lock()
 last_request = float("-inf")
-AUTHORIZED_DESTINATIONS = frozenset({"127.0.0.1", "::1", "192.168.0.42"})
+AUTHORIZED_DESTINATIONS = frozenset({"127.0.0.1", "::1", "192.168.0.42", "83.254.30.4"})
 
 
 class DiagnosticRequest(BaseModel):
