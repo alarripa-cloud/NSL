@@ -10,12 +10,14 @@
 <script src="nsl.js" defer></script>
 </head>
 <body><main>
-<header><h1>NSL</h1><p>Network Stress Lab · v0.5 prototype</p></header>
+<header><h1>NSL</h1><p>Network Stress Lab · v0.6 prototype</p></header>
 <form id="diagnostic">
 <fieldset><legend>Target configuration</legend>
-<label>Hostname <input id="hostname" value="localhost" maxlength="253"></label>
-<button id="resolve" type="button">Resolve</button>
-<label>IP address <select id="ip"><option>127.0.0.1</option><option>::1</option><option>192.168.0.42</option></select></label>
+<label>Destination mode <select id="mode"><option value="ip">IP</option><option value="dns">DNS</option></select></label>
+<label>Hostname (optional in IP mode) <input id="hostname" maxlength="253"></label>
+<label>Manual IP <input id="manualIp" value="127.0.0.1"></label>
+<button id="resolve" type="button" disabled>Resolve</button>
+<label>IP address <select id="ip" disabled></select></label>
 </fieldset>
 <fieldset><legend>Test configuration</legend>
 <label>Protocol <select id="protocol"><option>http</option><option>https</option></select></label>
@@ -36,6 +38,6 @@
 <button id="run" type="submit">Run diagnostic</button>
 <button id="stop" type="button" disabled>Stop</button>
 </form>
-<p id="state" role="status">Idle — single-request local diagnostic</p>
+<p id="state" role="status">Idle — authorized endpoint diagnostic</p>
 <fieldset><legend>Diagnostic statistics</legend><dl id="results"></dl></fieldset>
 </main></body></html>
