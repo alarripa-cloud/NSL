@@ -20,7 +20,17 @@ Bounded tests against authorized lab endpoints
 
 ## Current prototype
 
-The current implementation supports individual HTTP/HTTPS GET and POST diagnostics against loopback endpoints only. Concurrent diagnostics are rejected and a minimum interval of one second is enforced. The architecture above describes the intended project, not all currently implemented features.
+The current implementation supports individual HTTP/HTTPS GET and POST diagnostics against permitted endpoints. DNS resolution supports IPv4 and IPv6, and the HTTP worker supports hostname-based TLS verification, SNI, HTTP Host headers and optional response body previews. Concurrent diagnostics are rejected and a minimum interval of one second is enforced. The architecture above describes the intended project, not all currently implemented features.
+
+## Deployment security and responsible use
+
+- Use NSL only against systems you own or have permission to test.
+- Protect both the dashboard and API with authentication and appropriate network access controls.
+- Never expose an unauthenticated diagnostic endpoint.
+- Requests originate from the backend host, not the browser. Review its network reachability and isolate the service appropriately.
+- Keep TLS certificate verification enabled by default.
+- Retain bounded request execution and server-side destination validation.
+- The deployment administrator is responsible for reviewing and maintaining the security configuration.
 
 ## Backend installation
 
