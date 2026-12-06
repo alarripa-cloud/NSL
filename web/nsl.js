@@ -13,11 +13,12 @@ el("resolve").addEventListener("click", async () => {
         const options = ["127.0.0.1", "::1", "192.168.0.42"].map(ip => new Option(ip, ip));
         for (const ip of result.addresses) {
             if (["127.0.0.1", "::1", "192.168.0.42"].includes(ip)) continue;
-            const option = new Option(ip + " (DNS only)", ip);
-            option.disabled = true;
+            const option = new Option(ip === "83.254.30.4" ? ip : ip + " (DNS only)", ip);
+            option.disabled = ip !== "83.254.30.4";
             options.push(option);
         }
         el("ip").replaceChildren(...options);
+        if (result.addresses.includes("83.254.30.4")) el("ip").value = "83.254.30.4";
         el("state").textContent = "Resolved: " + result.addresses.join(", ");
     } catch (error) {
         el("state").textContent = error.message;
