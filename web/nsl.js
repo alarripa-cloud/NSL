@@ -44,6 +44,7 @@ el("diagnostic").addEventListener("submit", async event => {
     const method = el("method").value;
     const body = {
         url: el("protocol").value + "://" + ip + ":" + el("port").value + path,
+        hostname: el("hostname").value.trim(),
         method,
         payload: method === "POST" ? el("payload").value : "",
         content_type: el("contentType").value,
