@@ -17,6 +17,7 @@ last_request = float("-inf")
 
 class DiagnosticRequest(BaseModel):
     url: str = Field(max_length=2048)
+    hostname: str = Field(default='', max_length=253)
     method: Literal["GET", "POST"] = "GET"
     payload: str = Field(default="", max_length=4096)
     content_type: Literal["text/html", "application/json"] = "text/html"
@@ -64,7 +65,7 @@ def diagnostic(request: DiagnosticRequest):
         try:
             return worker.request(
                 request.url, request.method,
-                request.payload, request.content_type, preview=request.preview
+                request.payload, request.content_type, preview=request.preview, hostname=request.hostname
             )
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
