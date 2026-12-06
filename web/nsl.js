@@ -10,9 +10,9 @@ el("resolve").addEventListener("click", async () => {
         });
         const result = await response.json();
         if (!response.ok) throw new Error(JSON.stringify(result.detail));
-        const options = ["127.0.0.1", "::1"].map(ip => new Option(ip, ip));
+        const options = ["127.0.0.1", "::1", "192.168.0.42"].map(ip => new Option(ip, ip));
         for (const ip of result.addresses) {
-            if (ip === "127.0.0.1" || ip === "::1") continue;
+            if (["127.0.0.1", "::1", "192.168.0.42"].includes(ip)) continue;
             const option = new Option(ip + " (DNS only)", ip);
             option.disabled = true;
             options.push(option);
@@ -40,7 +40,8 @@ el("diagnostic").addEventListener("submit", async event => {
         el("state").textContent = "Enter an absolute HTTP path.";
         return;
     }
-    const ip = el("ip").value === "::1" ? "[::1]" : "127.0.0.1";
+    const selected = el("ip").value;
+    const ip = selected.includes(":") ? "[" + selected + "]" : selected;
     const method = el("method").value;
     const body = {
         url: el("protocol").value + "://" + ip + ":" + el("port").value + path,
