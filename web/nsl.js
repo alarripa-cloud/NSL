@@ -1,5 +1,30 @@
 "use strict";
 const el = id => document.getElementById(id);
+el("resolve").addEventListener("click", async () => {
+    el("resolve").disabled = true;
+    try {
+        const response = await fetch("./api/resolve", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({hostname: el("hostname").value.trim()})
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(JSON.stringify(result.detail));
+        const options = ["127.0.0.1", "::1"].map(ip => new Option(ip, ip));
+        for (const ip of result.addresses) {
+            if (ip === "127.0.0.1" || ip === "::1") continue;
+            const option = new Option(ip + " (DNS only)", ip);
+            option.disabled = true;
+            options.push(option);
+        }
+        el("ip").replaceChildren(...options);
+        el("state").textContent = "Resolved: " + result.addresses.join(", ");
+    } catch (error) {
+        el("state").textContent = error.message;
+    } finally {
+        el("resolve").disabled = false;
+    }
+});
 el("method").addEventListener("change", () => {
     const post = el("method").value === "POST";
     el("payload").disabled = !post;
