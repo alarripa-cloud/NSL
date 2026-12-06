@@ -7,12 +7,15 @@ from time import monotonic
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Literal
+from urllib.parse import urlsplit
+import httpx
 
 from .httpworker import HTTPWorker
 
 app = FastAPI(title="NSL")
 lock = Lock()
 last_request = float("-inf")
+AUTHORIZED_DESTINATIONS = frozenset({"127.0.0.1", "::1", "192.168.0.42"})
 
 
 class DiagnosticRequest(BaseModel):
@@ -55,6 +58,14 @@ def resolve(request: ResolveRequest):
 @app.post("/diagnostic")
 def diagnostic(request: DiagnosticRequest):
     global last_request
+    try:
+        target = httpx.URL(request.url)
+        parsed = urlsplit(request.url)
+        if (target.scheme not in ('http', 'https') or target.host not in AUTHORIZED_DESTINATIONS
+                or parsed.hostname != target.host or parsed.username is not None or parsed.password is not None):
+            raise ValueError('Destination is not an authorized local endpoint')
+    except (ValueError, httpx.InvalidURL) as exc:
+        raise HTTPException(400, str(exc)) from exc
     if not lock.acquire(blocking=False):
         raise HTTPException(429, "Diagnostic already running")
     try:
