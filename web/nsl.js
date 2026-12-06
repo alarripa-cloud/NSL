@@ -1,31 +1,39 @@
 "use strict";
 const el = id => document.getElementById(id);
 let stopped = false;
+let resolvedHostname = "";
+el("mode").addEventListener("change", () => {
+    const dns = el("mode").value === "dns";
+    el("manualIp").disabled = dns;
+    el("resolve").disabled = !dns;
+    el("ip").disabled = !dns;
+});
+el("hostname").addEventListener("input", () => {
+    resolvedHostname = "";
+    el("ip").replaceChildren();
+});
 el("stop").addEventListener("click", () => { stopped = true; });
 el("resolve").addEventListener("click", async () => {
     el("resolve").disabled = true;
+    const hostname = el("hostname").value.trim();
+    resolvedHostname = "";
+    el("ip").replaceChildren();
     try {
         const response = await fetch("./api/resolve", {
             method: "POST",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({hostname: el("hostname").value.trim()})
+            body: JSON.stringify({hostname})
         });
         const result = await response.json();
         if (!response.ok) throw new Error(JSON.stringify(result.detail));
-        const options = ["127.0.0.1", "::1", "192.168.0.42"].map(ip => new Option(ip, ip));
-        for (const ip of result.addresses) {
-            if (["127.0.0.1", "::1", "192.168.0.42"].includes(ip)) continue;
-            const option = new Option(ip === "83.254.30.4" ? ip : ip + " (DNS only)", ip);
-            option.disabled = ip !== "83.254.30.4";
-            options.push(option);
-        }
-        el("ip").replaceChildren(...options);
-        if (result.addresses.includes("83.254.30.4")) el("ip").value = "83.254.30.4";
+        if (hostname !== el("hostname").value.trim()) return;
+        el("ip").replaceChildren(...result.addresses.map(ip => new Option(ip, ip)));
+        resolvedHostname = hostname;
         el("state").textContent = "Resolved: " + result.addresses.join(", ");
     } catch (error) {
         el("state").textContent = error.message;
     } finally {
-        el("resolve").disabled = false;
+        el("resolve").disabled = el("mode").value !== "dns";
     }
 });
 el("method").addEventListener("change", () => {
@@ -43,7 +51,16 @@ el("diagnostic").addEventListener("submit", async event => {
         el("state").textContent = "Enter an absolute HTTP path.";
         return;
     }
-    const selected = el("ip").value;
+    const dns = el("mode").value === "dns";
+    const selected = (dns ? el("ip").value : el("manualIp").value).trim();
+    if (!selected || (dns && resolvedHostname !== el("hostname").value.trim())) {
+        el("state").textContent = "Enter an IP or resolve the current hostname first.";
+        return;
+    }
+    if (!/^[0-9a-fA-F:.]+$/.test(selected)) {
+        el("state").textContent = "Invalid IP address.";
+        return;
+    }
     const ip = selected.includes(":") ? "[" + selected + "]" : selected;
     const method = el("method").value;
     const body = {
@@ -58,7 +75,7 @@ el("diagnostic").addEventListener("submit", async event => {
     };
     const count = Number(el("count").value);
     if (!Number.isInteger(count) || count < 1 || count > 100) return;
-    if (count > 1 && !["127.0.0.1", "::1", "192.168.0.42", "83.254.30.4"].includes(selected)) return;
+
     stopped = false;
     el("stop").disabled = false;
     el("run").disabled = true;
