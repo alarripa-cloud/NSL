@@ -10,12 +10,12 @@
 <script src="nsl.js" defer></script>
 </head>
 <body><main>
-<header><h1>NSL</h1><p>Network Stress Lab · v0.3 prototype</p></header>
+<header><h1>NSL</h1><p>Network Stress Lab · v0.4 prototype</p></header>
 <form id="diagnostic">
 <fieldset><legend>Target configuration</legend>
 <label>Hostname <input id="hostname" value="localhost" maxlength="253"></label>
 <button id="resolve" type="button">Resolve</button>
-<label>IP address <select id="ip"><option>127.0.0.1</option><option>::1</option></select></label>
+<label>IP address <select id="ip"><option>127.0.0.1</option><option>::1</option><option>192.168.0.42</option></select></label>
 </fieldset>
 <fieldset><legend>Test configuration</legend>
 <label>Protocol <select id="protocol"><option>http</option><option>https</option></select></label>
@@ -35,6 +35,6 @@
 <button id="run" type="submit">Run diagnostic</button>
 <button type="button" disabled>Stop</button>
 </form>
-<p id="state" role="status">Idle — single-request loopback prototype</p>
+<p id="state" role="status">Idle — single-request local diagnostic</p>
 <fieldset><legend>Diagnostic statistics</legend><dl id="results"></dl></fieldset>
 </main></body></html>
