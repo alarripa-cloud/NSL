@@ -22,8 +22,8 @@ class HTTPWorker:
 
     def request(self, url: str, method: str = 'GET', payload: str = '', content_type: str = 'text/html', preview: bool = False, hostname: str = '') -> HTTPResult:
         target = urlsplit(url)
-        if target.scheme not in ('http', 'https') or target.hostname not in ('127.0.0.1', '::1', '192.168.0.42') or target.username or target.password:
-            raise ValueError('Destination is not an authorized local endpoint')
+        if target.scheme not in ('http', 'https') or not target.hostname or target.username is not None or target.password is not None:
+            raise ValueError('Invalid HTTP endpoint')
         if method not in ('GET', 'POST'):
             raise ValueError('Unsupported method')
         if content_type not in ('text/html', 'application/json'):
