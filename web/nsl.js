@@ -76,6 +76,10 @@ el("diagnostic").addEventListener("submit", async event => {
     const count = Number(el("count").value);
     if (!Number.isInteger(count) || count < 1 || count > 100) return;
 
+    const duration = Number(el("duration")?.value ?? 0);
+    if (!Number.isInteger(duration) || duration < 0 || duration > 120) return;
+    const deadline = duration === 0 ? Infinity : performance.now() + duration * 1000;
+
     stopped = false;
     el("stop").disabled = false;
     el("run").disabled = true;
@@ -89,6 +93,7 @@ el("diagnostic").addEventListener("submit", async event => {
     el("results").append(counterLabel, counterValue);
     try {
         for (let i = 0; i < count && !stopped; i++) {
+        if (performance.now() >= deadline) break;
         el("state").textContent = `Request ${i + 1} / ${count}`;
         const response = await fetch("./api/diagnostic", {
             method: "POST",
@@ -111,9 +116,9 @@ el("diagnostic").addEventListener("submit", async event => {
             el("results").append(dt, dd);
         }
         if (result.error) throw new Error(result.error);
-        if (i + 1 < count && !stopped) await new Promise(resolve => setTimeout(resolve, 1100));
+        if (i + 1 < count && !stopped) await new Promise(resolve => setTimeout(resolve, Math.min(1100, Math.max(0, deadline - performance.now()))));
         }
-        el("state").textContent = stopped ? "Stopped" : "Diagnostic completed";
+        el("state").textContent = stopped ? "Stopped" : completed === count ? "Diagnostic completed" : "Duration reached";
     } catch (error) {
         el("state").textContent = error.message;
     } finally {
