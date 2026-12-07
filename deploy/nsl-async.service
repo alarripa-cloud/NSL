@@ -1,0 +1,18 @@
+[Unit]
+Description=NSL Async Diagnostic Prototype
+After=network.target
+
+[Service]
+Type=simple
+User=nsl
+Group=nsl
+WorkingDirectory=/opt/nsl
+ExecStart=/opt/nsl/.venv/bin/uvicorn engine.main_async:app --host 127.0.0.1 --port 8768 --workers 1
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
