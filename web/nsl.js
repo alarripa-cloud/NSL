@@ -81,6 +81,12 @@ el("diagnostic").addEventListener("submit", async event => {
     el("run").disabled = true;
     el("state").textContent = "Running diagnostic...";
     el("results").replaceChildren();
+    let completed = 0;
+    const counterLabel = document.createElement("dt");
+    const counterValue = document.createElement("dd");
+    counterLabel.textContent = "request_count";
+    counterValue.textContent = `0 / ${count}`;
+    el("results").append(counterLabel, counterValue);
     try {
         for (let i = 0; i < count && !stopped; i++) {
         el("state").textContent = `Request ${i + 1} / ${count}`;
@@ -94,7 +100,9 @@ el("diagnostic").addEventListener("submit", async event => {
         try { result = JSON.parse(raw); }
         catch { throw new Error(`API returned HTTP ${response.status} with a non-JSON response`); }
         if (!response.ok) throw new Error(JSON.stringify(result.detail ?? result));
-        el("results").replaceChildren();
+        completed++;
+        counterValue.textContent = `${completed} / ${count}`;
+        el("results").replaceChildren(counterLabel, counterValue);
         for (const [label, value] of Object.entries(result)) {
             const dt = document.createElement("dt");
             const dd = document.createElement("dd");
