@@ -1,6 +1,9 @@
 """Experimental loopback-only async diagnostic controller."""
 import asyncio
 import socket
+import json
+from pathlib import Path
+from ipaddress import ip_address
 from time import monotonic
 
 from fastapi import FastAPI, HTTPException
@@ -12,6 +15,20 @@ from .httpworker_async import AsyncHTTPWorker
 app = FastAPI(title="NSL Async Prototype")
 lock = asyncio.Lock()
 last_request = float("-inf")
+CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "config.json"
+
+
+def load_local_destinations():
+    if not CONFIG_PATH.exists():
+        return frozenset({"127.0.0.1"})
+    with CONFIG_PATH.open(encoding="utf-8") as config_file:
+        entries = json.load(config_file)["diagnostics"]["authorized_destinations"]
+    if not isinstance(entries, list):
+        raise ValueError("authorized_destinations must be a list of IP addresses")
+    return frozenset(str(ip_address(entry)) for entry in entries) & {"127.0.0.1"}
+
+
+AUTHORIZED_DESTINATIONS = load_local_destinations()
 
 
 class DiagnosticRequest(BaseModel):
@@ -58,6 +75,8 @@ async def diagnostic(request: DiagnosticRequest):
     global last_request
     if request.url not in ("http://127.0.0.1:8888/", "https://127.0.0.1:8889/") or request.hostname.lower() not in ("", "localhost"):
         raise HTTPException(400, "Prototype requires the local test endpoint")
+    if "127.0.0.1" not in AUTHORIZED_DESTINATIONS:
+        raise HTTPException(400, "Local test destination not authorized in config")
     if lock.locked():
         raise HTTPException(429, "Diagnostic already running")
     async with lock:
@@ -74,5 +93,7 @@ async def diagnostic(request: DiagnosticRequest):
                 preview=request.preview,
                 hostname=request.hostname,
             )
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
         finally:
             await worker.close()
