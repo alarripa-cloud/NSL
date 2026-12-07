@@ -14,6 +14,7 @@ class HTTPResult:
     body_bytes_received: int
     error: str | None = None
     response_preview: str | None = None
+    response_content_type: str | None = None
 
 
 class HTTPWorker:
@@ -40,7 +41,16 @@ class HTTPWorker:
         start = perf_counter()
         try:
             response = self.client.request(method, url, content=body, headers=headers, extensions=extensions)
-            return HTTPResult(response.status_code, round((perf_counter()-start)*1000, 2), len(body), len(response.content), response_preview=response.content[:1024].decode('utf-8', errors='replace') if preview else None)
+            response_type = response.headers.get('content-type')
+            media_type = (response_type or '').split(';', 1)[0].strip().lower()
+            is_text = media_type.startswith('text/') or media_type in ('application/json', 'application/xml', 'application/javascript') or media_type.endswith(('+json', '+xml'))
+            response_preview = None
+            if preview:
+                if is_text:
+                    response_preview = response.content[:1024].decode(response.encoding or 'utf-8', errors='replace')
+                else:
+                    response_preview = f'Binary or unknown content ({len(response.content)} bytes)'
+            return HTTPResult(response.status_code, round((perf_counter()-start)*1000, 2), len(body), len(response.content), response_preview=response_preview, response_content_type=response_type)
         except httpx.RequestError as exc:
             return HTTPResult(None, round((perf_counter()-start)*1000, 2), 0, 0, str(exc))
 
