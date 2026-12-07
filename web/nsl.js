@@ -78,19 +78,44 @@ el("diagnostic").addEventListener("submit", async event => {
 
     const duration = Number(el("duration")?.value ?? 0);
     if (!Number.isInteger(duration) || duration < 0 || duration > 120) return;
-    const deadline = duration === 0 ? Infinity : performance.now() + duration * 1000;
+    const startTime = performance.now();
+    const deadline = duration === 0 ? Infinity : startTime + duration * 1000;
 
     stopped = false;
     el("stop").disabled = false;
     el("run").disabled = true;
     el("state").textContent = "Running diagnostic...";
     el("results").replaceChildren();
-    let completed = 0;
-    const counterLabel = document.createElement("dt");
-    const counterValue = document.createElement("dd");
-    counterLabel.textContent = "request_count";
-    counterValue.textContent = `0 / ${count}`;
-    el("results").append(counterLabel, counterValue);
+    let completed = 0, successful = 0, failed = 0, apiErrors = 0;
+    let totalSent = 0, totalReceived = 0;
+    const latencies = [];
+    let stopReason = "Running";
+    function renderExecution() {
+        const panel = el("execution");
+        if (!panel) return;
+        panel.replaceChildren();
+        const stats = {
+            request_count: `${completed} / ${count}`,
+            successful_requests: successful,
+            failed_requests: failed,
+            api_errors: apiErrors,
+            elapsed_seconds: ((performance.now() - startTime) / 1000).toFixed(2),
+            stop_reason: stopReason,
+            total_bytes_sent: totalSent,
+            total_bytes_received: totalReceived,
+            min_latency_ms: latencies.length ? Math.min(...latencies).toFixed(2) : "—",
+            avg_latency_ms: latencies.length ? (latencies.reduce((a,b) => a+b, 0) / latencies.length).toFixed(2) : "—",
+            max_latency_ms: latencies.length ? Math.max(...latencies).toFixed(2) : "—"
+        };
+        for (const [label, value] of Object.entries(stats)) {
+            const dt = document.createElement("dt");
+            const dd = document.createElement("dd");
+            dt.textContent = label;
+            dd.textContent = String(value);
+            panel.append(dt, dd);
+        }
+    }
+    renderExecution();
     try {
         for (let i = 0; i < count && !stopped; i++) {
         if (performance.now() >= deadline) break;
@@ -106,8 +131,13 @@ el("diagnostic").addEventListener("submit", async event => {
         catch { throw new Error(`API returned HTTP ${response.status} with a non-JSON response`); }
         if (!response.ok) throw new Error(JSON.stringify(result.detail ?? result));
         completed++;
-        counterValue.textContent = `${completed} / ${count}`;
-        el("results").replaceChildren(counterLabel, counterValue);
+        if (!result.error && result.status >= 200 && result.status < 300) successful++;
+        else failed++;
+        totalSent += Number(result.body_bytes_sent) || 0;
+        totalReceived += Number(result.body_bytes_received) || 0;
+        if (!result.error && Number.isFinite(result.latency_ms)) latencies.push(result.latency_ms);
+        renderExecution();
+        el("results").replaceChildren();
         for (const [label, value] of Object.entries(result)) {
             const dt = document.createElement("dt");
             const dd = document.createElement("dd");
@@ -115,13 +145,16 @@ el("diagnostic").addEventListener("submit", async event => {
             dd.textContent = value === null ? "—" : label === "latency_ms" ? Number(value).toFixed(2) : String(value);
             el("results").append(dt, dd);
         }
-        if (result.error) throw new Error(result.error);
+        if (result.error) { stopReason = "Transport error"; throw new Error(result.error); }
         if (i + 1 < count && !stopped) await new Promise(resolve => setTimeout(resolve, Math.min(1100, Math.max(0, deadline - performance.now()))));
         }
-        el("state").textContent = stopped ? "Stopped" : completed === count ? "Diagnostic completed" : "Duration reached";
+        stopReason = stopped ? "Stopped" : completed === count ? "Count reached" : "Duration reached";
+        el("state").textContent = stopReason === "Count reached" ? "Diagnostic completed" : stopReason;
     } catch (error) {
+        if (stopReason === "Running") { apiErrors++; stopReason = "API error"; }
         el("state").textContent = error.message;
     } finally {
+        renderExecution();
         el("stop").disabled = true;
         el("run").disabled = false;
     }
