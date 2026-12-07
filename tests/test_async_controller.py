@@ -1,0 +1,39 @@
+import unittest
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+from engine import main_async
+
+
+class ControllerTests(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(main_async.app)
+
+    def test_health(self):
+        self.assertEqual(self.client.get("/health").json(),
+                         {"status": "ok", "engine": "async"})
+
+    def test_invalid_destination(self):
+        response = self.client.post("/diagnostic", json={
+            "url": "http://127.0.0.1:9999/"
+        })
+        self.assertEqual(response.status_code, 400)
+
+    def test_invalid_timeout(self):
+        self.assertEqual(self.client.post("/diagnostic", json={
+            "timeout": 10
+        }).status_code, 422)
+
+    def test_missing_authorization(self):
+        with patch.object(main_async, "AUTHORIZED_DESTINATIONS", frozenset()):
+            self.assertEqual(self.client.post("/diagnostic", json={
+                "url": "http://127.0.0.1:8888/"
+            }).status_code, 400)
+
+    def test_invalid_hostname(self):
+        self.assertEqual(self.client.post("/resolve", json={
+            "hostname": "example.com"
+        }).status_code, 400)
+
+
+if __name__ == "__main__":
+    unittest.main()
