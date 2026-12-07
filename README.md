@@ -83,3 +83,12 @@ If the service definition changes, review and copy it again, then run daemon-rel
 Deploy the files in `web/` separately. Nginx and PHP configuration are managed manually by the administrator. The example Nginx API location is restricted to loopback access. The backend listens on 127.0.0.1:8767.
 
 The configuration JSON is currently a reference template and is not loaded by the engine. No installation or update scripts are required.
+
+
+## Experimental asynchronous engine
+
+The asynchronous prototype runs independently of the synchronous service. It supports single-request HTTP/HTTPS diagnostics against the local test endpoints on ports 8888 and 8889, localhost resolution, certificate verification, response previews and execution statistics.
+
+Install `deploy/nsl-async.service` in `/etc/systemd/system/`, reload systemd and enable the service. The health endpoint is `http://127.0.0.1:8768/health`. Deploy `web/index_async.php` and `web/nsl_async.js` alongside the existing frontend and configure `/nsl/api-async/` with the same authentication and access restrictions as the existing API, proxying to `127.0.0.1:8768`.
+
+The async worker owns its HTTPResult dataclass and does not import the synchronous worker. The prototype retains single-request execution and a one-second minimum request interval. It is not a drop-in replacement for the synchronous engine; retain the existing service and files. The temporary test endpoints are development infrastructure, not permanent service dependencies.
