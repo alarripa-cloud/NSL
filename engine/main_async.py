@@ -20,7 +20,7 @@ CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "config.json"
 
 def load_local_destinations():
     if not CONFIG_PATH.exists():
-        return frozenset({"127.0.0.1"})
+        return frozenset()
     with CONFIG_PATH.open(encoding="utf-8") as config_file:
         entries = json.load(config_file)["diagnostics"]["authorized_destinations"]
     if not isinstance(entries, list):
