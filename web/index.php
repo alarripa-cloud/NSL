@@ -30,7 +30,7 @@
 <label>Request count <input id="count" type="number" min="1" max="100" value="1" required></label>
 <label>Requests per second <input type="number" value="1" disabled></label>
 <label>Timeout (ms) <input id="timeout" type="number" min="100" max="5000" value="3000" required></label>
-<label>Duration (seconds) <input type="number" disabled placeholder="Not implemented"></label>
+<label>Duration (seconds, 0 = disabled) <input id="duration" type="number" min="0" max="120" step="1" value="0" required></label>
 <label>Content-Type <select id="contentType" disabled><option>text/html</option><option>application/json</option></select></label>
 <label>Payload <textarea id="payload" maxlength="4096" disabled></textarea></label>
 <label>Custom headers <textarea disabled></textarea></label>
