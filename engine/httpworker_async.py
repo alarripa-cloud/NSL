@@ -18,7 +18,7 @@ class AsyncHTTPWorker:
 
     async def request(self, url: str, method: str = "GET",
                       payload: str = "", content_type: str = "text/html",
-                      preview: bool = False) -> HTTPResult:
+                      preview: bool = False, hostname: str = "") -> HTTPResult:
         target = urlsplit(url)
         if (target.scheme not in ("http", "https")
                 or target.hostname not in ("127.0.0.1", "::1")
@@ -30,11 +30,18 @@ class AsyncHTTPWorker:
             raise ValueError("Unsupported content type")
         body = payload.encode("utf-8") if method == "POST" else b""
         headers = {"Content-Type": content_type} if body else {}
+        extensions = {}
+        if hostname:
+            if hostname.lower() != "localhost":
+                raise ValueError("Prototype supports only localhost as hostname")
+            default_port = 443 if target.scheme == "https" else 80
+            headers["Host"] = hostname if target.port in (None, default_port) else f"{hostname}:{target.port}"
+            extensions["sni_hostname"] = hostname
         async with self._lock:
             start = perf_counter()
             try:
                 response = await self.client.request(
-                    method, url, content=body, headers=headers
+                    method, url, content=body, headers=headers, extensions=extensions
                 )
                 response_type = response.headers.get("content-type")
                 media = (response_type or "").split(";", 1)[0].strip().lower()
