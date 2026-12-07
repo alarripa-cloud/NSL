@@ -39,5 +39,6 @@
 <button id="stop" type="button" disabled>Stop</button>
 </form>
 <p id="state" role="status">Idle — authorized endpoint diagnostic</p>
-<fieldset><legend>Diagnostic statistics</legend><dl id="results"></dl></fieldset>
+<fieldset><legend>Execution statistics</legend><dl id="execution"></dl></fieldset>
+<fieldset><legend>HTTP response statistics</legend><dl id="results"></dl></fieldset>
 </main></body></html>
