@@ -5,7 +5,18 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from .httpworker import HTTPResult
+from dataclasses import dataclass
+
+
+@dataclass
+class HTTPResult:
+    status: int | None
+    latency_ms: float
+    body_bytes_sent: int
+    body_bytes_received: int
+    error: str | None = None
+    response_preview: str | None = None
+    response_content_type: str | None = None
 
 
 class AsyncHTTPWorker:
