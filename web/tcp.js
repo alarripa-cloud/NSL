@@ -85,14 +85,17 @@ function parsePorts(input) {
             try { result = JSON.parse(raw); }
             catch { throw new Error("API returned HTTP " + response.status + " with a non-JSON response"); }
             if (!response.ok) throw new Error(JSON.stringify(result.detail ?? result));
-            for (const [label, value] of Object.entries(result)) {
-                const dt = document.createElement("dt");
-                const dd = document.createElement("dd");
-                dt.textContent = label;
-                dd.textContent = value === null ? "—" : label === "latency_ms" ? Number(value).toFixed(2) : String(value);
-                results.append(dt, dd);
+            const entries = Array.isArray(result.results) ? result.results : [result];
+            for (const entry of entries) {
+                for (const [label, value] of Object.entries(entry)) {
+                    const dt = document.createElement("dt");
+                    const dd = document.createElement("dd");
+                    dt.textContent = label;
+                    dd.textContent = value === null ? "—" : label === "latency_ms" ? Number(value).toFixed(2) : String(value);
+                    results.append(dt, dd);
+                }
             }
-            state.textContent = "Diagnostic completed: " + result.status;
+            state.textContent = "Diagnostic completed: " + entries.length + " result(s)";
         } catch (error) {
             state.textContent = error.message;
         } finally {
