@@ -9,7 +9,7 @@ from time import monotonic
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 import httpx
 
