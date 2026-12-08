@@ -24,12 +24,17 @@ el("resolve").addEventListener("click", async () => {
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({hostname})
         });
-        const result = await response.json();
+        const raw = await response.text();
+        let result;
+        try { result = JSON.parse(raw); }
+        catch { throw new Error(`API returned HTTP ${response.status} with a non-JSON response`); }
         if (!response.ok) throw new Error(JSON.stringify(result.detail));
         if (hostname !== el("hostname").value.trim()) return;
-        el("ip").replaceChildren(...result.addresses.filter(ip => ip === "127.0.0.1").map(ip => new Option(ip, ip)));
+        const supported = result.addresses.filter(ip => ip === "127.0.0.1");
+        el("ip").replaceChildren(...supported.map(ip => new Option(ip, ip)));
+        if (!supported.length) throw new Error("No supported local address returned.");
         resolvedHostname = hostname;
-        el("state").textContent = "Resolved: " + result.addresses.join(", ");
+        el("state").textContent = "Resolved: " + supported.join(", ");
     } catch (error) {
         el("state").textContent = error.message;
     } finally {
@@ -46,6 +51,7 @@ el("protocol").addEventListener("change", () => {
 });
 el("diagnostic").addEventListener("submit", async event => {
     event.preventDefault();
+    if (el("run").disabled) return;
     const path = el("path").value;
     if (!path.startsWith("/") || path.startsWith("//")) {
         el("state").textContent = "Enter an absolute HTTP path.";
