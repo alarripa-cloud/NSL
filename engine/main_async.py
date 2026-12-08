@@ -72,7 +72,7 @@ async def resolve(request: ResolveRequest):
         except socket.gaierror as exc:
             raise HTTPException(404, "Hostname resolution failed") from exc
         return {"hostname": hostname, "addresses": sorted({
-            r[4][0] for r in records if r[4][0] in ("127.0.0.1", "::1")
+            r[4][0] for r in records if r[4][0] in AUTHORIZED_DESTINATIONS
         })}
 
 
