@@ -2,6 +2,34 @@
 const el = id => document.getElementById(id);
 let stopped = false;
 let resolvedHostname = "";
+let capabilities = null;
+
+async function loadCapabilities() {
+    el("run").disabled = true;
+    try {
+        const response = await fetch("./api-async/capabilities");
+        if (!response.ok) throw new Error(`Capabilities API returned HTTP ${response.status}`);
+        const data = await response.json();
+        if (data.max_requests !== 1 || !data.endpoints || !Object.keys(data.endpoints).length) {
+            throw new Error("No supported diagnostic endpoints available.");
+        }
+        capabilities = data;
+        syncEndpoint();
+    } catch (error) {
+        capabilities = null;
+        el("state").textContent = error.message;
+    }
+}
+
+function syncEndpoint() {
+    const endpoint = capabilities?.endpoints[el("protocol").value];
+    el("run").disabled = !endpoint;
+    if (!endpoint) return;
+    const url = new URL(endpoint);
+    el("port").value = url.port;
+    el("path").value = url.pathname;
+    el("manualIp").value = url.hostname;
+}
 el("mode").addEventListener("change", () => {
     const dns = el("mode").value === "dns";
     el("manualIp").disabled = dns;
@@ -47,11 +75,11 @@ el("method").addEventListener("change", () => {
     el("contentType").disabled = !post;
 });
 el("protocol").addEventListener("change", () => {
-    el("port").value = el("protocol").value === "https" ? "8889" : "8888";
+    syncEndpoint();
 });
 el("diagnostic").addEventListener("submit", async event => {
     event.preventDefault();
-    if (el("run").disabled) return;
+    if (el("run").disabled || !capabilities) return;
     const path = el("path").value;
     if (!path.startsWith("/") || path.startsWith("//")) {
         el("state").textContent = "Enter an absolute HTTP path.";
@@ -67,10 +95,11 @@ el("diagnostic").addEventListener("submit", async event => {
         el("state").textContent = "Invalid IP address.";
         return;
     }
-    const ip = selected.includes(":") ? "[" + selected + "]" : selected;
+    const endpoint = capabilities.endpoints[el("protocol").value];
+    if (!endpoint || new URL(endpoint).hostname !== selected) return;
     const method = el("method").value;
     const body = {
-        url: el("protocol").value + "://" + ip + ":" + el("port").value + path,
+        url: endpoint,
         hostname: el("hostname").value.trim(),
         method,
         payload: method === "POST" ? el("payload").value : "",
@@ -162,6 +191,7 @@ el("diagnostic").addEventListener("submit", async event => {
     } finally {
         renderExecution();
         el("stop").disabled = true;
-        el("run").disabled = false;
+        syncEndpoint();
     }
 });
+loadCapabilities();
