@@ -8,9 +8,14 @@
 <title>NSL — Network Stress Lab</title>
 <link rel="stylesheet" href="nsl.css">
 <script src="nsl.js" defer></script>
+<script src="tcp.js" defer></script>
 </head>
 <body><main>
 <header><h1>NSL</h1><p>Network Stress Lab · v0.6 prototype</p></header>
+<nav class="nsl-tabs" aria-label="Diagnostic type">
+<button id="httpTab" type="button" aria-pressed="true">HTTP Diagnostics</button>
+<button id="tcpTab" type="button" aria-pressed="false">TCP Diagnostics</button>
+</nav>
 <form id="diagnostic">
 <fieldset><legend>Target configuration</legend>
 <label>Destination mode <select id="mode"><option value="ip">IP</option><option value="dns">DNS</option></select></label>
@@ -19,6 +24,7 @@
 <button id="resolve" type="button" disabled>Resolve</button>
 <label>IP address <select id="ip" disabled></select></label>
 </fieldset>
+<section id="httpPanel">
 <fieldset><legend>Test configuration</legend>
 <label>Protocol <select id="protocol"><option>http</option><option>https</option></select></label>
 <label><input type="checkbox" id="verifySsl" checked> Verify SSL certificate</label>
@@ -37,8 +43,18 @@
 </fieldset>
 <button id="run" type="submit">Run diagnostic</button>
 <button id="stop" type="button" disabled>Stop</button>
-</form>
 <p id="state" role="status">Idle — authorized endpoint diagnostic</p>
 <fieldset><legend>Execution statistics</legend><dl id="execution"></dl></fieldset>
 <fieldset><legend>HTTP response statistics</legend><dl id="results"></dl></fieldset>
+</section>
+</form>
+<section id="tcpPanel" hidden>
+<fieldset><legend>TCP configuration</legend>
+<label>Port <input id="tcpPort" type="number" min="1" max="65535" value="443" required></label>
+<label>Timeout (ms) <input id="tcpTimeout" type="number" min="100" max="5000" value="1000" required></label>
+</fieldset>
+<button id="tcpRun" type="button">Run TCP diagnostic</button>
+<p id="tcpState" role="status">Idle — authorized TCP diagnostic</p>
+<fieldset><legend>TCP connection statistics</legend><dl id="tcpResults"></dl></fieldset>
+</section>
 </main></body></html>
