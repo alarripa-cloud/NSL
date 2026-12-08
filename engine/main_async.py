@@ -35,6 +35,18 @@ def load_local_destinations():
 
 
 AUTHORIZED_DESTINATIONS = load_local_destinations()
+LOCAL_ENDPOINTS = {
+    "http": "http://127.0.0.1:8888/",
+    "https": "https://127.0.0.1:8889/",
+}
+
+
+@app.get("/capabilities")
+async def capabilities():
+    return {
+        "endpoints": LOCAL_ENDPOINTS if "127.0.0.1" in AUTHORIZED_DESTINATIONS else {},
+        "max_requests": 1,
+    }
 
 
 class DiagnosticRequest(BaseModel):
@@ -79,7 +91,7 @@ async def resolve(request: ResolveRequest):
 @app.post("/diagnostic")
 async def diagnostic(request: DiagnosticRequest):
     global last_request
-    if request.url not in ("http://127.0.0.1:8888/", "https://127.0.0.1:8889/") or request.hostname.lower() not in ("", "localhost"):
+    if request.url not in LOCAL_ENDPOINTS.values() or request.hostname.lower() not in ("", "localhost"):
         raise HTTPException(400, "Prototype requires the local test endpoint")
     if "127.0.0.1" not in AUTHORIZED_DESTINATIONS:
         raise HTTPException(400, "Local test destination not authorized in config")
