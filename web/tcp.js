@@ -48,7 +48,6 @@ function parsePorts(input) {
         if (running || byId("run").disabled) return;
         const dns = byId("mode").value === "dns";
         const ip = (dns ? byId("ip").value : byId("manualIp").value).trim();
-        const port = Number(byId("tcpPort").value);
         const timeout = Number(byId("tcpTimeout").value) / 1000;
         const state = byId("tcpState");
         const results = byId("tcpResults");
@@ -60,8 +59,22 @@ function parsePorts(input) {
         running = true;
         tcpRun.disabled = true;
         results.replaceChildren();
-        state.textContent = "Connecting...";
+        state.textContent = "Validating selection...";
         try {
+            const ports = parsePorts(byId("tcpPort").value);
+            const validation = await fetch("./api/tcp/validate", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({ip, ports})
+            });
+            const selection = await validation.json();
+            if (!validation.ok) throw new Error(JSON.stringify(selection.detail ?? selection));
+            if (selection.count !== 1) {
+                state.textContent = "Validated " + selection.count + " unique ports. Multiple-port execution is not enabled.";
+                return;
+            }
+            const port = selection.ports[0];
+            state.textContent = "Connecting...";
             const response = await fetch("./api/tcp/diagnostic", {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
