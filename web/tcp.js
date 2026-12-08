@@ -78,7 +78,7 @@ function parsePorts(input) {
             const response = await fetch("./api/tcp/diagnostic", {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({ip, port, timeout})
+                body: JSON.stringify({ip, ports: [port], timeout})
             });
             const raw = await response.text();
             let result;
