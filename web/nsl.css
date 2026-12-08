@@ -20,3 +20,21 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 8px; 
 .nsl-tabs { display: flex; gap: 8px; margin: 12px 0; }
 .nsl-tabs button[aria-pressed="false"] { background: #1c2936; }
 [hidden] { display: none !important; }
+
+/* TCP result presentation */
+#tcpResults { grid-column: 1 / -1; min-width: 0; }
+.tcp-destination { margin: 0 0 12px; color: #a9bacb; overflow-wrap: anywhere; }
+.tcp-summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); gap: 8px; margin-bottom: 12px; }
+.tcp-summary > div { background: #1c2936; border: 1px solid #405064; border-radius: 6px; padding: 10px; }
+.tcp-summary span { display: block; color: #a9bacb; }
+.tcp-summary strong { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.tcp-table-scroll { overflow-x: auto; }
+.tcp-table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+.tcp-table th, .tcp-table td { padding: 8px 10px; border-bottom: 1px solid #405064; vertical-align: top; }
+.tcp-table th { background: #24374a; white-space: nowrap; }
+.tcp-table tbody tr:nth-child(even) { background: #1c2936; }
+.tcp-table th:nth-child(3), .tcp-table td:nth-child(3) { text-align: right; white-space: nowrap; }
+.tcp-table td:last-child { overflow-wrap: anywhere; color: #a9bacb; }
+.tcp-table .tcp-open { color: #83d6a0; font-weight: 600; }
+.tcp-table .tcp-refused { color: #ff9a9a; font-weight: 600; }
+.tcp-table .tcp-other { color: #e8c67b; font-weight: 600; }
