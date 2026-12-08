@@ -56,6 +56,6 @@
 </fieldset>
 <button id="tcpRun" type="button">Run TCP diagnostic</button>
 <p id="tcpState" role="status">Idle — authorized TCP diagnostic</p>
-<fieldset><legend>TCP connection statistics</legend><dl id="tcpResults"></dl></fieldset>
+<fieldset><legend>TCP connection statistics</legend><div id="tcpResults"></div></fieldset>
 </section>
 </main></body></html>
