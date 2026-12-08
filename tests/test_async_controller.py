@@ -1,4 +1,6 @@
 import unittest
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from engine import main_async
@@ -28,6 +30,22 @@ class ControllerTests(unittest.TestCase):
             self.assertEqual(self.client.post("/diagnostic", json={
                 "url": "http://127.0.0.1:8888/"
             }).status_code, 400)
+
+    def test_configuration_loading(self):
+        cases = [
+            ("{", frozenset()),
+            ("{}", frozenset()),
+            ('{"diagnostics":{"authorized_destinations":["invalid"]}}', frozenset()),
+            ('{"diagnostics":{"authorized_destinations":["127.0.0.1"]}}', frozenset({"127.0.0.1"})),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.json"
+            with patch.object(main_async, "CONFIG_PATH", path):
+                self.assertEqual(main_async.load_local_destinations(), frozenset())
+                for content, expected in cases:
+                    with self.subTest(content=content):
+                        path.write_text(content, encoding="utf-8")
+                        self.assertEqual(main_async.load_local_destinations(), expected)
 
     def test_invalid_hostname(self):
         self.assertEqual(self.client.post("/resolve", json={
