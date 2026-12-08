@@ -2,6 +2,7 @@
 import asyncio
 import socket
 import json
+import logging
 from pathlib import Path
 from ipaddress import ip_address
 from time import monotonic
@@ -19,13 +20,18 @@ CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "config.json"
 
 
 def load_local_destinations():
-    if not CONFIG_PATH.exists():
+    try:
+        with CONFIG_PATH.open(encoding="utf-8") as config_file:
+            entries = json.load(config_file)["diagnostics"]["authorized_destinations"]
+        if not isinstance(entries, list):
+            raise ValueError("authorized_destinations must be a list of IP addresses")
+        return frozenset(str(ip_address(entry)) for entry in entries) & {"127.0.0.1"}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logging.getLogger(__name__).warning(
+            "Invalid or unavailable diagnostic configuration; destinations disabled (%s)",
+            type(exc).__name__,
+        )
         return frozenset()
-    with CONFIG_PATH.open(encoding="utf-8") as config_file:
-        entries = json.load(config_file)["diagnostics"]["authorized_destinations"]
-    if not isinstance(entries, list):
-        raise ValueError("authorized_destinations must be a list of IP addresses")
-    return frozenset(str(ip_address(entry)) for entry in entries) & {"127.0.0.1"}
 
 
 AUTHORIZED_DESTINATIONS = load_local_destinations()
