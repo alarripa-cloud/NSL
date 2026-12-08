@@ -83,18 +83,58 @@ function parsePorts(input) {
         if (!response.ok) throw new Error(JSON.stringify(result.detail ?? result));
 
         const entries = Array.isArray(result.results) ? result.results : [result];
-        for (const entry of entries) {
-            const group = document.createElement("dl");
-            group.className = "tcp-result";
-            for (const [label, value] of Object.entries(entry)) {
-                const dt = document.createElement("dt");
-                const dd = document.createElement("dd");
-                dt.textContent = label;
-                dd.textContent = value === null ? "—" : label === "latency_ms" ? Number(value).toFixed(2) : String(value);
-                group.append(dt, dd);
-            }
-            results.append(group);
+        const summary = document.createElement("div");
+        summary.className = "tcp-summary";
+        const destination = document.createElement("p");
+        destination.className = "tcp-destination";
+        destination.textContent = "Destination: " + (result.ip ?? entries[0]?.ip ?? "—");
+        results.append(destination, summary);
+
+        const counts = [
+            ["Connections", entries.length],
+            ["Open", entries.filter(entry => entry.status === "open").length],
+            ["Refused", entries.filter(entry => entry.status === "refused").length],
+            ["Other", entries.filter(entry => !["open", "refused"].includes(entry.status)).length]
+        ];
+        for (const [label, count] of counts) {
+            const item = document.createElement("div");
+            const name = document.createElement("span");
+            const value = document.createElement("strong");
+            name.textContent = label;
+            value.textContent = String(count);
+            item.append(name, value);
+            summary.append(item);
         }
+
+        const scroll = document.createElement("div");
+        scroll.className = "tcp-table-scroll";
+        const table = document.createElement("table");
+        table.className = "tcp-table";
+        table.setAttribute("aria-label", "TCP connection results");
+        const header = table.createTHead().insertRow();
+        for (const label of ["Port", "Status", "Latency (ms)", "Error"]) {
+            const th = document.createElement("th");
+            th.scope = "col";
+            th.textContent = label;
+            header.append(th);
+        }
+        const body = table.createTBody();
+        for (const entry of entries) {
+            const row = body.insertRow();
+            const values = [entry.port, entry.status,
+                entry.latency_ms == null ? "—" : Number(entry.latency_ms).toFixed(2),
+                entry.error ?? "—"];
+            for (const [index, value] of values.entries()) {
+                const cell = row.insertCell();
+                cell.textContent = String(value ?? "—");
+                if (index === 1) {
+                    cell.className = entry.status === "open" ? "tcp-open" :
+                        entry.status === "refused" ? "tcp-refused" : "tcp-other";
+                }
+            }
+        }
+        scroll.append(table);
+        results.append(scroll);
         state.textContent = "Diagnostic completed: " + entries.length + " result(s)";
     } catch (error) {
         state.textContent = error.message;
