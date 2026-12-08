@@ -1,4 +1,22 @@
 "use strict";
+
+function parsePorts(input) {
+    const ports = new Set();
+    for (const token of input.split(",")) {
+        const match = token.trim().match(/^(\d{1,5})(?:\s*-\s*(\d{1,5}))?$/);
+        if (!match) throw new Error("Invalid port or range: " + token);
+        const first = Number(match[1]);
+        const last = Number(match[2] ?? match[1]);
+        if (first < 1 || last > 65535 || first > last)
+            throw new Error("Invalid port range: " + token);
+        for (let port = first; port <= last; port++) {
+            ports.add(port);
+            if (ports.size > 100) throw new Error("Maximum 100 unique ports");
+        }
+    }
+    return [...ports];
+}
+
 (() => {
     const byId = id => document.getElementById(id);
     const httpTab = byId("httpTab");
