@@ -47,6 +47,21 @@ class ControllerTests(unittest.TestCase):
                         path.write_text(content, encoding="utf-8")
                         self.assertEqual(main_async.load_local_destinations(), expected)
 
+    def test_resolve_authorized_localhost(self):
+        with patch.object(main_async, "AUTHORIZED_DESTINATIONS",
+                          frozenset({"127.0.0.1"})):
+            response = self.client.post("/resolve", json={"hostname": "localhost"})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json(), {
+                "hostname": "localhost", "addresses": ["127.0.0.1"]
+            })
+
+    def test_resolve_without_authorization(self):
+        with patch.object(main_async, "AUTHORIZED_DESTINATIONS", frozenset()):
+            response = self.client.post("/resolve", json={"hostname": "localhost"})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["addresses"], [])
+
     def test_invalid_hostname(self):
         self.assertEqual(self.client.post("/resolve", json={
             "hostname": "example.com"
