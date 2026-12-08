@@ -16,3 +16,7 @@ dd { margin: 0; }
 #path { background: #24374a; color: #e4ebf2; opacity: 1; cursor: text; }
 #path:focus { outline: 2px solid #78a9d1; outline-offset: 1px; }
 label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 8px; }
+
+.nsl-tabs { display: flex; gap: 8px; margin: 12px 0; }
+.nsl-tabs button[aria-pressed="false"] { background: #1c2936; }
+[hidden] { display: none !important; }
