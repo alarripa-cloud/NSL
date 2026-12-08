@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from .httpworker import HTTPWorker
+from .tcpworker import TCPWorker
 
 app = FastAPI(title="NSL")
 lock = Lock()
@@ -96,5 +97,33 @@ def diagnostic(request: DiagnosticRequest):
             raise HTTPException(400, str(exc)) from exc
         finally:
             worker.close()
+    finally:
+        lock.release()
+
+
+class TCPDiagnosticRequest(BaseModel):
+    ip: str = Field(max_length=128)
+    port: int = Field(ge=1, le=65535, strict=True)
+    timeout: float = Field(default=1.0, ge=0.1, le=5.0)
+
+
+@app.post("/tcp/diagnostic")
+def tcp_diagnostic(request: TCPDiagnosticRequest):
+    global last_request
+    try:
+        destination = str(ip_address(request.ip))
+        if destination not in AUTHORIZED_DESTINATIONS:
+            raise ValueError("Destination not permitted")
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+    if not lock.acquire(blocking=False):
+        raise HTTPException(429, "Diagnostic already running")
+    try:
+        if monotonic() - last_request < 1:
+            raise HTTPException(429, "Wait before another diagnostic")
+        last_request = monotonic()
+        worker = TCPWorker(timeout=request.timeout)
+        return worker.connect(destination, request.port)
     finally:
         lock.release()
