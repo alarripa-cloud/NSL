@@ -127,3 +127,24 @@ def tcp_diagnostic(request: TCPDiagnosticRequest):
         return worker.connect(destination, request.port)
     finally:
         lock.release()
+
+
+class TCPSelectionRequest(BaseModel):
+    ip: str = Field(max_length=128)
+    ports: list[Annotated[int, Field(strict=True)]] = Field(min_length=1, max_length=100)
+
+
+@app.post("/tcp/validate")
+def tcp_validate(request: TCPSelectionRequest):
+    """Validate a proposed selection without opening connections."""
+    try:
+        destination = str(ip_address(request.ip))
+        if destination not in AUTHORIZED_DESTINATIONS:
+            raise ValueError("Destination not permitted")
+        if any(not 1 <= port <= 65535 for port in request.ports):
+            raise ValueError("Invalid TCP port")
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+    ports = list(dict.fromkeys(request.ports))
+    return {"ip": destination, "ports": ports, "count": len(ports)}
