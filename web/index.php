@@ -5,13 +5,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NSL — Network Stress Lab</title>
+<title>NSL — Network Security Lab</title>
 <link rel="stylesheet" href="nsl.css">
 <script src="nsl.js" defer></script>
 <script src="tcp.js" defer></script>
 </head>
 <body><main>
-<header><h1>NSL</h1><p>Network Stress Lab · v0.6 prototype</p></header>
+<header><h1>NSL</h1><p>Network Security Lab · v0.6 prototype</p></header>
 <nav class="nsl-tabs" aria-label="Diagnostic type">
 <button id="httpTab" type="button" aria-pressed="true">HTTP Diagnostics</button>
 <button id="tcpTab" type="button" aria-pressed="false">TCP Diagnostics</button>
@@ -50,7 +50,8 @@
 </form>
 <section id="tcpPanel" hidden>
 <fieldset><legend>TCP configuration</legend>
-<label>Port <input id="tcpPort" type="number" min="1" max="65535" value="443" required></label>
+<label>Ports <input id="tcpPort" type="text" value="443" maxlength="1200" required aria-describedby="tcpPortHelp"></label>
+<small id="tcpPortHelp">Single port currently supported. Mixed selections (e.g. 22,80-90,443) are planned.</small>
 <label>Timeout (ms) <input id="tcpTimeout" type="number" min="100" max="5000" value="1000" required></label>
 </fieldset>
 <button id="tcpRun" type="button">Run TCP diagnostic</button>
