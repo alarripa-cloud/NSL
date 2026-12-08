@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 import httpx
+from dataclasses import asdict
 
 from .httpworker import HTTPWorker
 from .tcpworker import TCPWorker
@@ -100,12 +101,13 @@ def diagnostic(request: DiagnosticRequest):
     finally:
         lock.release()
 
+Port = Annotated[int, Field(ge=1, le=65535, strict=True)]
+
 
 class TCPDiagnosticRequest(BaseModel):
     ip: str = Field(max_length=128)
-    port: int = Field(ge=1, le=65535, strict=True)
+    ports: list[Port] = Field(min_length=1, max_length=100)
     timeout: float = Field(default=1.0, ge=0.1, le=5.0)
-
 
 @app.post("/tcp/diagnostic")
 def tcp_diagnostic(request: TCPDiagnosticRequest):
@@ -117,6 +119,8 @@ def tcp_diagnostic(request: TCPDiagnosticRequest):
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
 
+    ports = list(dict.fromkeys(request.ports))  # dedupe, keep order
+
     if not lock.acquire(blocking=False):
         raise HTTPException(429, "Diagnostic already running")
     try:
@@ -124,8 +128,13 @@ def tcp_diagnostic(request: TCPDiagnosticRequest):
             raise HTTPException(429, "Wait before another diagnostic")
         last_request = monotonic()
         worker = TCPWorker(timeout=request.timeout)
-        return worker.connect(destination, request.port)
+        try:
+            results = [asdict(worker.connect(destination, port)) for port in ports]
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {"ip": destination, "count": len(results), "results": results}
     finally:
+        last_request = monotonic()  # cooldown starts when the scan finishes
         lock.release()
 
 
